@@ -1,0 +1,7 @@
+{
+  "name": "Syncura",
+  "description": "A neuro-productivity SaaS designed to reduce cognitive load and regulate the Prefrontal Cortex.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
