@@ -77,7 +77,7 @@ const recalculateCategoryProgress = (categories: Category[], habits: Habit[]): C
 };
 
 export const useStore = create<AppState>((set, get) => ({
-  view: 'onboarding',
+  view: 'auth',
   setView: (view) => set({ view }),
   authMethod: null,
   setAuthMethod: (method) => set({ authMethod: method }),
@@ -281,10 +281,8 @@ export const useStore = create<AppState>((set, get) => ({
         get().setView('dashboard');
       }
     } else {
-      const currentView = get().view;
-      if (currentView === 'onboarding') {
-        get().setView('auth');
-      }
+      // New user — no profile found yet. Send them through onboarding after login.
+      get().setView('onboarding');
     }
 
     // 2. Fetch Categories

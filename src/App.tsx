@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Layout } from './components/Layout';
 import { Onboarding } from './components/Onboarding';
 import { Auth } from './components/Auth';
@@ -22,28 +22,52 @@ import { supabase } from './lib/supabase';
 export default function App() {
   const view = useStore((state) => state.view);
   const setSession = useStore((state) => state.setSession);
+  const [sessionLoading, setSessionLoading] = useState(true);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
+      // Store Google provider_token so AI Mentor can write to Calendar
+      if (session?.provider_token) {
+        sessionStorage.setItem('google_provider_token', session.provider_token);
+      }
       if (session?.user) {
         useStore.getState().initializeStore();
       }
+      setSessionLoading(false);
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
+      // Persist provider_token on every auth change (e.g. fresh Google sign-in)
+      if (session?.provider_token) {
+        sessionStorage.setItem('google_provider_token', session.provider_token);
+      }
       if (session?.user) {
         useStore.getState().initializeStore();
       } else if (event === 'SIGNED_OUT') {
+        sessionStorage.removeItem('google_provider_token');
         useStore.getState().clearStore();
       }
     });
 
     return () => subscription.unsubscribe();
   }, [setSession]);
+
+  if (sessionLoading) {
+    return (
+      <Layout>
+        <div className="flex-1 flex flex-col items-center justify-center h-full bg-white">
+          <div className="w-12 h-12 rounded-full bg-navy flex items-center justify-center mb-4 animate-pulse">
+            <span className="text-white font-bold text-sm">S</span>
+          </div>
+          <p className="text-xs text-gray-400 tracking-widest uppercase">Loading...</p>
+        </div>
+      </Layout>
+    );
+  }
 
   const renderView = () => {
     switch (view) {

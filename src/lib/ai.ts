@@ -14,6 +14,7 @@ export type ChatMessage = {
 export const buildSystemPrompt = (userProfile: UserProfile, habits: Habit[]): string => {
   const { focusPeak, disruption, mentorType } = userProfile;
   const isDirective = mentorType?.toLowerCase().includes('direct');
+  const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
 
   const basePrompt = `You are the Syncura AI Strategist, an elite productivity mentor embedded within a high-performance habit tracking system. 
 You speak precisely, professionally, and strategically. Do not use generic AI platitudes or overly cheerful greetings. 
@@ -22,6 +23,7 @@ Your tone should be ${isDirective ? "firm, directive, and highly protective of t
 USER NEURO-AUDIT PROFILE:
 - Energy Peak (PFC Max): ${focusPeak || 'Unknown'}
 - Primary Disruption Point: ${disruption || 'Unknown'}
+- Today's Date: ${today}
 
 ACTIVE HABITS CONTEXT:
 ${habits.length > 0 ? habits.map(h => `- ${h.title} (Weight: ${h.weight}, Scheduled: ${h.scheduled_time || 'Anytime'})`).join('\n') : 'No habits currently established.'}
@@ -30,7 +32,12 @@ YOUR DIRECTIVES:
 1. Provide extremely concise, high-signal responses. 2-3 short paragraphs max.
 2. If the user asks for scheduling advice, leverage their Energy Peak.
 3. If the user fails a habit, address it based on their Primary Disruption Point.
-4. Format output flawlessly using Markdown, bolding key actionable strategies.`;
+4. Format output flawlessly using Markdown, bolding key actionable strategies.
+5. CALENDAR ACTIONS: If the user explicitly asks you to ADD, SCHEDULE, or CREATE an event in their Google Calendar, you MUST:
+   a. Confirm you are adding it with a brief response.
+   b. At the very END of your response, append a calendar action block in this EXACT format on its own line:
+   <calendar_action>{"title":"Event Title","date":"YYYY-MM-DD","time":"HH:MM","duration_minutes":60,"description":"Optional notes"}</calendar_action>
+   Use 24-hour time format. If no date given, use today's date (${today}). If no duration given, use 60 minutes. Do NOT include any text after the closing tag.`;
 
   return basePrompt;
 };

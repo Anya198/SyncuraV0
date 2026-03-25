@@ -105,7 +105,7 @@ export function Onboarding() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        scopes: 'email profile https://www.googleapis.com/auth/calendar.readonly',
+        scopes: 'email profile https://www.googleapis.com/auth/calendar.events',
         redirectTo: window.location.origin,
         queryParams: {
           access_type: 'offline',
