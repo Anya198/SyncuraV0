@@ -36,7 +36,7 @@ export type UserProfile = {
 };
 
 type AppState = {
-  view: 'onboarding' | 'auth' | 'survey' | 'dashboard' | 'habit-detail' | 'calendar-sync' | 'ai-strategist' | 'profile' | 'explore-strategy';
+  view: 'onboarding' | 'login' | 'auth' | 'survey' | 'dashboard' | 'habit-detail' | 'calendar-sync' | 'ai-strategist' | 'profile' | 'explore-strategy';
   setView: (view: AppState['view']) => void;
   authMethod: 'google' | 'email' | null;
   setAuthMethod: (method: 'google' | 'email' | null) => void;
@@ -77,7 +77,7 @@ const recalculateCategoryProgress = (categories: Category[], habits: Habit[]): C
 };
 
 export const useStore = create<AppState>((set, get) => ({
-  view: 'auth',
+  view: 'onboarding',
   setView: (view) => set({ view }),
   authMethod: null,
   setAuthMethod: (method) => set({ authMethod: method }),

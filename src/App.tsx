@@ -6,6 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { Layout } from './components/Layout';
 import { Onboarding } from './components/Onboarding';
+import { Login } from './components/Login';
 import { Auth } from './components/Auth';
 import { NeuroAudit } from './components/NeuroAudit';
 import { Dashboard } from './components/Dashboard';
@@ -33,6 +34,9 @@ export default function App() {
       }
       if (session?.user) {
         useStore.getState().initializeStore();
+      } else {
+        // Force onboarding view if not logged in
+        useStore.getState().setView('onboarding');
       }
       setSessionLoading(false);
     });
@@ -50,6 +54,7 @@ export default function App() {
       } else if (event === 'SIGNED_OUT') {
         sessionStorage.removeItem('google_provider_token');
         useStore.getState().clearStore();
+        useStore.getState().setView('onboarding');
       }
     });
 
@@ -73,6 +78,8 @@ export default function App() {
     switch (view) {
       case 'onboarding':
         return <Onboarding key="onboarding" />;
+      case 'login':
+        return <Login key="login" />;
       case 'auth':
         return <Auth key="auth" />;
       case 'survey':
